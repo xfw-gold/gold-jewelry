@@ -1,0 +1,435 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#241c12">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="黄金首饰">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<title>黄金首饰</title>
+<style>
+/* 设计计划
+   配色：墨褐底 + 鎏金强调 + 象牙白纸面（源于金饰珠宝的材质）
+   字体：标题 宋体衬线，正文 无衬线系统字体，数字等宽
+   布局：顶部吸顶搜索栏 + 大类筛选 + 自适应卡片网格 + 点击看大图灯箱 */
+:root{
+  --bg:#f7f2e8; --surface:#fffdf8; --surface-2:#efe7d6;
+  --fg:#241c12; --fg-2:#6b5c45; --line:#e0d5bf;
+  --gold:#a67c1a; --gold-soft:#f1e2b8; --gold-ink:#3a2a08; --gold-on:#fffdf8;
+  --overlay:rgba(15,10,4,.94);
+  --shadow:0 2px 10px rgba(60,42,10,.08);
+  --radius:14px;
+  --font-display:"Songti SC","STSong","SimSun","Noto Serif SC",serif;
+  --font-body:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#16120c; --surface:#211a10; --surface-2:#2c2315;
+    --fg:#f2e8d4; --fg-2:#b3a488; --line:#3d321f;
+    --gold:#e0b54a; --gold-soft:#4a3a16; --gold-ink:#ffe9a8; --gold-on:#241c12;
+    --overlay:rgba(0,0,0,.95);
+    --shadow:0 2px 12px rgba(0,0,0,.4);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#16120c; --surface:#211a10; --surface-2:#2c2315;
+  --fg:#f2e8d4; --fg-2:#b3a488; --line:#3d321f;
+  --gold:#e0b54a; --gold-soft:#4a3a16; --gold-ink:#ffe9a8; --gold-on:#241c12;
+  --overlay:rgba(0,0,0,.95);
+  --shadow:0 2px 12px rgba(0,0,0,.4);
+  color-scheme:dark;
+}
+body{
+  background:var(--bg); color:var(--fg);
+  font-family:var(--font-body); font-size:15px; line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+img{max-width:100%; display:block}
+[hidden]{display:none !important}
+button{font:inherit; color:inherit; cursor:pointer}
+input{font:inherit; color:inherit}
+
+/* 顶栏 */
+.top{
+  position:sticky; top:0; z-index:20;
+  background:var(--bg);
+  border-bottom:1px solid var(--line);
+  padding-top:env(safe-area-inset-top,0px);
+}
+.top-in{max-width:1180px; margin:0 auto; padding:14px 16px; display:flex; flex-wrap:wrap; gap:12px 18px; align-items:center}
+.brand{display:flex; align-items:baseline; gap:10px; min-width:0}
+.brand h1{font-family:var(--font-display); font-weight:700; font-size:22px; margin:0; letter-spacing:.06em}
+.brand .sub{color:var(--fg-2); font-size:12.5px; white-space:nowrap}
+.search{flex:1 1 240px; min-width:0; position:relative}
+.search svg{position:absolute; left:12px; top:50%; transform:translateY(-50%); width:16px; height:16px; stroke:var(--fg-2); fill:none; stroke-width:2}
+.search input{
+  width:100%; padding:9px 34px 9px 36px; border-radius:999px;
+  border:1px solid var(--line); background:var(--surface); outline:none;
+}
+.search input:focus{border-color:var(--gold); box-shadow:0 0 0 3px var(--gold-soft)}
+.search .clear{position:absolute; right:8px; top:50%; transform:translateY(-50%); border:0; background:none; color:var(--fg-2); font-size:18px; line-height:1; padding:4px 6px; border-radius:50%}
+.search .clear:hover{background:var(--surface-2)}
+.search .clear:focus-visible{outline:2px solid var(--gold)}
+
+/* 内容区 */
+.wrap{max-width:1180px; margin:0 auto; padding:16px 16px 40px}
+.cats{display:flex; flex-wrap:wrap; gap:8px; margin:4px 0 18px}
+.cat{
+  border:1px solid var(--line); background:var(--surface); border-radius:999px;
+  padding:6px 14px; font-size:13.5px; color:var(--fg-2);
+  transition:background .15s, border-color .15s, color .15s;
+}
+.cat:hover{border-color:var(--gold)}
+.cat[aria-pressed="true"]{background:var(--gold-ink); border-color:var(--gold-ink); color:var(--gold-on); font-weight:600}
+.cat .n{opacity:.7; margin-left:4px; font-variant-numeric:tabular-nums}
+.cat:focus-visible{outline:2px solid var(--gold); outline-offset:2px}
+
+.subrow{display:flex; align-items:flex-start; gap:6px; margin:-10px 0 16px; padding:8px 10px 8px 12px; border-left:2px solid var(--gold); background:var(--surface); border-radius:0 10px 10px 0}
+.sublabel{font-size:12.5px; color:var(--fg-2); padding-top:5px; white-space:nowrap; font-weight:600}
+.wcats{margin:0; gap:6px}
+.wcats .cat{padding:4px 11px; font-size:12.5px}
+.meta-line{color:var(--fg-2); font-size:13px; margin:0 0 12px}
+.grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:18px}
+@media (max-width:520px){ .grid{grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px} }
+
+.card{
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+  overflow:hidden; box-shadow:var(--shadow); text-align:left; padding:0;
+  display:flex; flex-direction:column; transition:transform .16s ease, box-shadow .16s ease;
+  min-width:0;
+}
+.card:hover{transform:translateY(-2px); box-shadow:0 8px 22px rgba(60,42,10,.14)}
+.card:focus-visible{outline:2px solid var(--gold); outline-offset:2px}
+.cover{position:relative; aspect-ratio:4/5; background:var(--surface-2); overflow:hidden}
+.cover img{width:100%; height:100%; object-fit:cover; transition:transform .35s ease}
+.card:hover .cover img{transform:scale(1.03)}
+.num{
+  position:absolute; left:8px; top:8px; padding:1px 8px; border-radius:999px;
+  background:rgba(20,14,6,.62); color:#fff; font-size:12px; font-variant-numeric:tabular-nums;
+}
+.card-body{padding:10px 12px 12px; display:flex; flex-direction:column; gap:6px; min-width:0}
+.card-title{font-weight:600; font-size:15px; line-height:1.4; overflow-wrap:anywhere}
+.card-tags{display:flex; flex-wrap:wrap; gap:6px; align-items:center; font-size:12px; color:var(--fg-2)}
+.tag{background:var(--gold-soft); color:var(--gold-ink); border-radius:4px; padding:1px 6px; font-weight:500}
+
+.empty{text-align:center; padding:64px 16px; color:var(--fg-2)}
+.empty strong{display:block; font-size:17px; color:var(--fg); margin-bottom:6px}
+
+/* 灯箱 */
+.lb{position:fixed; inset:0; z-index:50; background:var(--overlay); display:flex; flex-direction:column}
+.lb-head{display:flex; align-items:center; gap:12px; padding:calc(12px + env(safe-area-inset-top,0px)) 16px 12px; color:#fff}
+.lb-title{flex:1; min-width:0; font-family:var(--font-display); font-size:18px; letter-spacing:.04em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.lb-idx{font-size:13px; opacity:.85; font-variant-numeric:tabular-nums; white-space:nowrap}
+.iconbtn{
+  width:38px; height:38px; border-radius:50%; border:1px solid rgba(255,255,255,.3);
+  background:rgba(255,255,255,.12); color:#fff; display:grid; place-items:center; flex:none;
+}
+.iconbtn:hover{background:rgba(255,255,255,.24)}
+.iconbtn:focus-visible{outline:2px solid var(--gold)}
+.iconbtn svg{width:18px; height:18px; stroke:currentColor; fill:none; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round}
+.lb-stage{flex:1; min-height:0; display:flex; align-items:center; justify-content:center; position:relative; padding:0 8px}
+.lb-stage img{max-width:100%; max-height:100%; object-fit:contain; border-radius:4px; user-select:none}
+.lb-load{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; color:#fff; font-size:14px; pointer-events:none}
+.lb-load .spin{width:28px; height:28px; border:3px solid rgba(255,255,255,.25); border-top-color:var(--gold); border-radius:50%; animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.lb-load.err .spin{display:none}
+.lb-load button{pointer-events:auto; border:1px solid rgba(255,255,255,.4); background:rgba(255,255,255,.12); color:#fff; border-radius:999px; padding:6px 16px}
+.lb-nav{position:absolute; top:50%; transform:translateY(-50%); width:44px; height:44px; background:rgba(20,14,6,.6); border-color:rgba(255,255,255,.28)}
+.lb-prev{left:12px} .lb-next{right:12px}
+@media (prefers-reduced-motion:reduce){*{transition:none !important}}
+</style>
+
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <h1>黄金首饰</h1>
+      <span class="sub" id="total"></span>
+    </div>
+    <div class="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="搜索种类、名称、克重…" autocomplete="off" aria-label="搜索首饰">
+      <button class="clear" id="clearQ" type="button" aria-label="清空搜索" hidden>×</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <nav class="cats" id="cats" aria-label="种类筛选"></nav>
+  <div class="subrow" id="wrow" hidden>
+    <span class="sublabel">克重</span>
+    <nav class="cats wcats" id="wcats" aria-label="克重小分类"></nav>
+  </div>
+  <p class="meta-line" id="meta"></p>
+  <section class="grid" id="grid" aria-live="polite"></section>
+  <div class="empty" id="empty" hidden>
+    <strong>没有找到匹配的首饰</strong>
+    换个关键词试试，或切回「全部」。
+  </div>
+</main>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="查看图片" hidden>
+  <div class="lb-head">
+    <div class="lb-title" id="lbTitle"></div>
+    <span class="lb-idx" id="lbIdx"></span>
+    <button class="iconbtn" id="lbClose" aria-label="关闭">
+      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <div class="lb-stage" id="lbStage">
+    <button class="iconbtn lb-nav lb-prev" id="lbPrev" aria-label="上一张"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <img id="lbImg" alt="">
+    <div class="lb-load" id="lbLoad"><span class="spin"></span><span id="lbMsg">加载中…</span></div>
+    <button class="iconbtn lb-nav lb-next" id="lbNext" aria-label="下一张"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+</div>
+
+<script>
+/* ===== 数据：每张图一件首饰 =====
+   wb = 克重小分类（由图上标注的克重归入），OCR 识别，建议人工核对。
+*/
+const ITEMS = [
+  { cat: "手链", name: "手链 01", weight: null, wb: "未标注", source: "12.28｜5G新货", src: "images/dec28-5g/001.jpg", thumb: "images/dec28-5g/thumbs/001.jpg" },
+  { cat: "手链", name: "手链 02", weight: null, wb: "未标注", source: "12.28｜5G新货", src: "images/dec28-5g/002.jpg", thumb: "images/dec28-5g/thumbs/002.jpg" },
+  { cat: "手链", name: "手链 03", weight: null, wb: "未标注", source: "12.28｜5G新货", src: "images/dec28-5g/003.jpg", thumb: "images/dec28-5g/thumbs/003.jpg" },
+  { cat: "手链", name: "手链 04", weight: null, wb: "未标注", source: "12.28｜5G新货", src: "images/dec28-5g/004.jpg", thumb: "images/dec28-5g/thumbs/004.jpg" },
+  { cat: "手链", name: "手链 05", weight: null, wb: "未标注", source: "12.28｜5G新货", src: "images/dec28-5g/005.jpg", thumb: "images/dec28-5g/thumbs/005.jpg" },
+  { cat: "手链", name: "手链 06", weight: null, wb: "未标注", source: "12.28｜5G新货", src: "images/dec28-5g/006.jpg", thumb: "images/dec28-5g/thumbs/006.jpg" },
+  { cat: "手链", name: "手链 07", weight: null, wb: "未标注", source: "12.28｜5G新货", src: "images/dec28-5g/007.jpg", thumb: "images/dec28-5g/thumbs/007.jpg" },
+  { cat: "手链", name: "手链 08", weight: null, wb: "未标注", source: "12.28｜5G新货", src: "images/dec28-5g/008.jpg", thumb: "images/dec28-5g/thumbs/008.jpg" },
+  { cat: "手链", name: "手链 09", weight: null, wb: "未标注", source: "12.28｜5G新货", src: "images/dec28-5g/009.jpg", thumb: "images/dec28-5g/thumbs/009.jpg" },
+  { cat: "吊坠", name: "吊坠 01", weight: null, wb: "未标注", source: "12.28｜5G新货", src: "images/dec28-5g/010.jpg", thumb: "images/dec28-5g/thumbs/010.jpg" },
+  { cat: "吊坠", name: "吊坠 02", weight: null, wb: "未标注", source: "12.28｜5G新货", src: "images/dec28-5g/011.jpg", thumb: "images/dec28-5g/thumbs/011.jpg" },
+  { cat: "吊坠", name: "吊坠 03", weight: null, wb: "未标注", source: "12.28｜5G新货", src: "images/dec28-5g/012.jpg", thumb: "images/dec28-5g/thumbs/012.jpg" },
+  { cat: "吊坠", name: "吊坠 04", weight: null, wb: "未标注", source: "12.28｜5G新货", src: "images/dec28-5g/013.jpg", thumb: "images/dec28-5g/thumbs/013.jpg" },
+  { cat: "耳饰", name: "耳饰 01", weight: null, wb: "未标注", source: "12.28｜5G新货", src: "images/dec28-5g/014.jpg", thumb: "images/dec28-5g/thumbs/014.jpg" },
+  { cat: "耳饰", name: "耳饰 02", weight: null, wb: "未标注", source: "12.28｜5G新货", src: "images/dec28-5g/015.jpg", thumb: "images/dec28-5g/thumbs/015.jpg" },
+  { cat: "耳饰", name: "耳饰 03", weight: null, wb: "未标注", source: "12.28｜5G新货", src: "images/dec28-5g/016.jpg", thumb: "images/dec28-5g/thumbs/016.jpg" },
+  { cat: "戒指", name: "戒指 01", weight: null, wb: "未标注", source: "12.28｜5G新货", src: "images/dec28-5g/017.jpg", thumb: "images/dec28-5g/thumbs/017.jpg" },
+  { cat: "项链", name: "5G肖邦调节圈项链", weight: "45cm 3–6g｜50cm …–7g（前段被遮挡）｜55cm 5–8g", wb: "多规格", source: "12.28现货笔记", src: "images/dec28-b/001.jpg", thumb: "images/dec28-b/thumbs/001.jpg" },
+  { cat: "项链", name: "5G肖邦抽拉项链", weight: "45cm 4–8g｜50cm 6–9g｜55cm 5–10g", wb: "多规格", source: "12.28现货笔记", src: "images/dec28-b/002.jpg", thumb: "images/dec28-b/thumbs/002.jpg" },
+  { cat: "项链", name: "万能链（可DIY配吊坠）", weight: "50cm 6–9g", wb: "多规格", source: "12.28现货笔记", src: "images/dec28-b/003.jpg", thumb: "images/dec28-b/thumbs/003.jpg" },
+  { cat: "耳饰", name: "5G耳扣", weight: "2g / 4g / 5g", wb: "5g以下", source: "12.28现货笔记", src: "images/dec28-b/004.jpg", thumb: "images/dec28-b/thumbs/004.jpg" },
+  { cat: "耳饰", name: "5G耳扣", weight: "2g / 3g / 4g", wb: "5g以下", source: "12.28现货笔记", src: "images/dec28-b/005.jpg", thumb: "images/dec28-b/thumbs/005.jpg" },
+  { cat: "耳饰", name: "螺丝耳钉 6mm 直针拧螺丝 / U型", weight: "1.68g / 1.95g", wb: "5g以下", source: "12.28现货笔记", src: "images/dec28-b/006.jpg", thumb: "images/dec28-b/thumbs/006.jpg" },
+  { cat: "耳饰", name: "螺丝耳钉 6mm U型拧螺丝", weight: "1.95g", wb: "5g以下", source: "12.28现货笔记", src: "images/dec28-b/007.jpg", thumb: "images/dec28-b/thumbs/007.jpg" },
+  { cat: "耳饰", name: "螺丝耳钉 6mm 直针", weight: "1.23g", wb: "5g以下", source: "12.28现货笔记", src: "images/dec28-b/008.jpg", thumb: "images/dec28-b/thumbs/008.jpg" },
+  { cat: "耳饰", name: "螺丝耳钉 6mm 直针拧螺丝 / U型", weight: "1.68g / 1.95g", wb: "5g以下", source: "12.28现货笔记", src: "images/dec28-b/009.jpg", thumb: "images/dec28-b/thumbs/009.jpg" },
+  { cat: "耳饰", name: "花形耳钉 9 / 12 / 15mm", weight: "9mm 直3g 弯3.2g｜12mm 直4.4g 弯4.8g｜15mm 直6.9g 弯7.5g", wb: "多规格", source: "12.28现货笔记", src: "images/dec28-b/010.jpg", thumb: "images/dec28-b/thumbs/010.jpg" },
+  { cat: "耳饰", name: "花形耳钉 圆花", weight: "直针 3g｜弯针 3.1g", wb: "5g以下", source: "12.28现货笔记", src: "images/dec28-b/011.jpg", thumb: "images/dec28-b/thumbs/011.jpg" },
+  { cat: "戒指", name: "5G足金戒指（三叶花）", weight: "6.59g", wb: "5–7g", source: "12.28现货笔记", src: "images/dec28-b/012.jpg", thumb: "images/dec28-b/thumbs/012.jpg" },
+  { cat: "戒指", name: "5G戒指（方钻款）", weight: "3.5g / 3g / 2.3g", wb: "5g以下", source: "12.28现货笔记", src: "images/dec28-b/013.jpg", thumb: "images/dec28-b/thumbs/013.jpg" },
+  { cat: "手镯", name: "马蹄扣手镯", weight: "15g / 16g", wb: "15g以上", source: "首饰.docx", src: "images/bangles/001.jpg", thumb: "images/bangles/thumbs/001.jpg" },
+  { cat: "手镯", name: "极简星光窄版手镯", weight: "13g", wb: "11–15g", source: "首饰.docx", src: "images/bangles/002.jpg", thumb: "images/bangles/thumbs/002.jpg" },
+  { cat: "手镯", name: "马蹄扣热卖款手镯（光面款）", weight: "14g", wb: "11–15g", source: "首饰.docx", src: "images/bangles/003.jpg", thumb: "images/bangles/thumbs/003.jpg" },
+  { cat: "手镯", name: "金弦镯 宽卡4", weight: "15g", wb: "15g以上", source: "首饰.docx", src: "images/bangles/004.jpg", thumb: "images/bangles/thumbs/004.jpg" },
+  { cat: "手镯", name: "金弦镯 宽卡3", weight: "11g", wb: "11–15g", source: "首饰.docx", src: "images/bangles/005.jpg", thumb: "images/bangles/thumbs/005.jpg" },
+  { cat: "手镯", name: "马蹄扣弹簧手镯", weight: "14g", wb: "11–15g", source: "首饰.docx", src: "images/bangles/006.jpg", thumb: "images/bangles/thumbs/006.jpg" },
+  { cat: "手镯", name: "四叶草手镯", weight: "10g", wb: "9–11g", source: "首饰.docx", src: "images/bangles/007.jpg", thumb: "images/bangles/thumbs/007.jpg" },
+  { cat: "手镯", name: "蝴蝶结手镯", weight: "14g", wb: "11–15g", source: "首饰.docx", src: "images/bangles/008.jpg", thumb: "images/bangles/thumbs/008.jpg" },
+  { cat: "项链", name: "项链合集 01", weight: "多款合集 5.9–14.6g", wb: "合集", source: "首饰.docx·项链", src: "images/docx2/001.jpg", thumb: "images/docx2/thumbs/001.jpg" },
+  { cat: "项链", name: "项链合集 02", weight: "多款合集 6.4–10.4g", wb: "合集", source: "首饰.docx·项链", src: "images/docx2/002.jpg", thumb: "images/docx2/thumbs/002.jpg" },
+  { cat: "项链", name: "项链合集 03", weight: "多款合集 8.5–21.3g", wb: "合集", source: "首饰.docx·项链", src: "images/docx2/003.jpg", thumb: "images/docx2/thumbs/003.jpg" },
+  { cat: "项链", name: "项链 04", weight: "8.1g", wb: "7–9g", source: "首饰.docx·项链", src: "images/docx2/004.jpg", thumb: "images/docx2/thumbs/004.jpg" },
+  { cat: "项链", name: "项链 05", weight: "8.3g", wb: "7–9g", source: "首饰.docx·项链", src: "images/docx2/005.jpg", thumb: "images/docx2/thumbs/005.jpg" },
+  { cat: "项链", name: "项链 06", weight: "17.4g", wb: "15g以上", source: "首饰.docx·项链", src: "images/docx2/006.jpg", thumb: "images/docx2/thumbs/006.jpg" },
+  { cat: "项链", name: "项链 07", weight: "9.7g", wb: "9–11g", source: "首饰.docx·项链", src: "images/docx2/007.jpg", thumb: "images/docx2/thumbs/007.jpg" },
+  { cat: "项链", name: "项链 08", weight: "5.6g", wb: "5–7g", source: "首饰.docx·项链", src: "images/docx2/008.jpg", thumb: "images/docx2/thumbs/008.jpg" },
+  { cat: "项链", name: "项链 09", weight: "8.4g", wb: "7–9g", source: "首饰.docx·项链", src: "images/docx2/009.jpg", thumb: "images/docx2/thumbs/009.jpg" },
+  { cat: "项链", name: "项链 10", weight: "9.2g", wb: "9–11g", source: "首饰.docx·项链", src: "images/docx2/010.jpg", thumb: "images/docx2/thumbs/010.jpg" },
+  { cat: "项链", name: "项链 11", weight: "10.9g", wb: "9–11g", source: "首饰.docx·项链", src: "images/docx2/011.jpg", thumb: "images/docx2/thumbs/011.jpg" },
+  { cat: "项链", name: "项链 12", weight: "9.8g", wb: "9–11g", source: "首饰.docx·项链", src: "images/docx2/012.jpg", thumb: "images/docx2/thumbs/012.jpg" },
+  { cat: "项链", name: "项链 13", weight: "12.6g", wb: "11–15g", source: "首饰.docx·项链", src: "images/docx2/013.jpg", thumb: "images/docx2/thumbs/013.jpg" },
+  { cat: "项链", name: "项链 14", weight: "8.8g", wb: "7–9g", source: "首饰.docx·项链", src: "images/docx2/014.jpg", thumb: "images/docx2/thumbs/014.jpg" },
+  { cat: "项链", name: "项链 15", weight: "8g", wb: "7–9g", source: "首饰.docx·项链", src: "images/docx2/015.jpg", thumb: "images/docx2/thumbs/015.jpg" },
+  { cat: "项链", name: "项链 16", weight: "7.8g", wb: "7–9g", source: "首饰.docx·项链", src: "images/docx2/016.jpg", thumb: "images/docx2/thumbs/016.jpg" },
+  { cat: "项链", name: "项链 17", weight: "9.3g", wb: "9–11g", source: "首饰.docx·项链", src: "images/docx2/017.jpg", thumb: "images/docx2/thumbs/017.jpg" },
+  { cat: "项链", name: "项链 18", weight: "10.4g", wb: "9–11g", source: "首饰.docx·项链", src: "images/docx2/018.jpg", thumb: "images/docx2/thumbs/018.jpg" },
+  { cat: "项链", name: "项链 19", weight: "7.5g", wb: "7–9g", source: "首饰.docx·项链", src: "images/docx2/019.jpg", thumb: "images/docx2/thumbs/019.jpg" },
+  { cat: "项链", name: "项链 20", weight: "7.2g", wb: "7–9g", source: "首饰.docx·项链", src: "images/docx2/020.jpg", thumb: "images/docx2/thumbs/020.jpg" },
+  { cat: "项链", name: "项链 21", weight: "16g / 17g / 18g", wb: "15g以上", source: "首饰.docx·项链", src: "images/docx2/021.jpg", thumb: "images/docx2/thumbs/021.jpg" },
+  { cat: "项链", name: "项链 22", weight: "11.1g", wb: "11–15g", source: "首饰.docx·项链", src: "images/docx2/022.jpg", thumb: "images/docx2/thumbs/022.jpg" },
+  { cat: "项链", name: "项链 23", weight: "7g", wb: "7–9g", source: "首饰.docx·项链", src: "images/docx2/023.jpg", thumb: "images/docx2/thumbs/023.jpg" },
+  { cat: "项链", name: "项链 24", weight: "5g / 6g / 8g / 9g", wb: "多规格", source: "首饰.docx·项链", src: "images/docx2/024.jpg", thumb: "images/docx2/thumbs/024.jpg" },
+  { cat: "项链", name: "项链 25", weight: "10g / 11g / 12g", wb: "多规格", source: "首饰.docx·项链", src: "images/docx2/025.jpg", thumb: "images/docx2/thumbs/025.jpg" },
+  { cat: "项链", name: "项链 26", weight: "7.9g", wb: "7–9g", source: "首饰.docx·项链", src: "images/docx2/026.jpg", thumb: "images/docx2/thumbs/026.jpg" },
+  { cat: "项链", name: "项链 27", weight: "6.9g", wb: "5–7g", source: "首饰.docx·项链", src: "images/docx2/027.jpg", thumb: "images/docx2/thumbs/027.jpg" },
+  { cat: "项链", name: "项链 28", weight: "9.5g", wb: "9–11g", source: "首饰.docx·项链", src: "images/docx2/028.jpg", thumb: "images/docx2/thumbs/028.jpg" },
+  { cat: "项链", name: "项链 29", weight: "6g / 7g / 8g / 9g", wb: "多规格", source: "首饰.docx·项链", src: "images/docx2/029.jpg", thumb: "images/docx2/thumbs/029.jpg" },
+  { cat: "项链", name: "项链 30", weight: "11.5g", wb: "11–15g", source: "首饰.docx·项链", src: "images/docx2/030.jpg", thumb: "images/docx2/thumbs/030.jpg" },
+  { cat: "项链", name: "项链 31", weight: "5.8g", wb: "5–7g", source: "首饰.docx·项链", src: "images/docx2/031.jpg", thumb: "images/docx2/thumbs/031.jpg" },
+  { cat: "项链", name: "项链 32", weight: "7.1g", wb: "7–9g", source: "首饰.docx·项链", src: "images/docx2/032.jpg", thumb: "images/docx2/thumbs/032.jpg" },
+  { cat: "项链", name: "项链 33", weight: "6.9g", wb: "5–7g", source: "首饰.docx·项链", src: "images/docx2/033.jpg", thumb: "images/docx2/thumbs/033.jpg" },
+  { cat: "项链", name: "项链 34", weight: "6.8g", wb: "5–7g", source: "首饰.docx·项链", src: "images/docx2/034.jpg", thumb: "images/docx2/thumbs/034.jpg" },
+  { cat: "项链", name: "项链 35", weight: "8.3g", wb: "7–9g", source: "首饰.docx·项链", src: "images/docx2/035.jpg", thumb: "images/docx2/thumbs/035.jpg" },
+  { cat: "项链", name: "项链 36", weight: "8.6g", wb: "7–9g", source: "首饰.docx·项链", src: "images/docx2/036.jpg", thumb: "images/docx2/thumbs/036.jpg" },
+  { cat: "项链", name: "项链 37", weight: "9.7g", wb: "9–11g", source: "首饰.docx·项链", src: "images/docx2/037.jpg", thumb: "images/docx2/thumbs/037.jpg" },
+  { cat: "项链", name: "项链 38", weight: "7.5g", wb: "7–9g", source: "首饰.docx·项链", src: "images/docx2/038.jpg", thumb: "images/docx2/thumbs/038.jpg" },
+  { cat: "项链", name: "项链 39", weight: "7.8g", wb: "7–9g", source: "首饰.docx·项链", src: "images/docx2/039.jpg", thumb: "images/docx2/thumbs/039.jpg" },
+  { cat: "项链", name: "项链 40", weight: "7g", wb: "7–9g", source: "首饰.docx·项链", src: "images/docx2/040.jpg", thumb: "images/docx2/thumbs/040.jpg" },
+  { cat: "项链", name: "项链 41", weight: "4g / 6g / 7g / 8g", wb: "多规格", source: "首饰.docx·项链", src: "images/docx2/041.jpg", thumb: "images/docx2/thumbs/041.jpg" },
+  { cat: "项链", name: "项链 42", weight: "7.4g", wb: "7–9g", source: "首饰.docx·项链", src: "images/docx2/042.jpg", thumb: "images/docx2/thumbs/042.jpg" },
+  { cat: "项链", name: "项链 43", weight: "10g", wb: "9–11g", source: "首饰.docx·项链", src: "images/docx2/043.jpg", thumb: "images/docx2/thumbs/043.jpg" },
+  { cat: "项链", name: "项链 44", weight: "7g / 8g / 13g", wb: "多规格", source: "首饰.docx·项链", src: "images/docx2/044.jpg", thumb: "images/docx2/thumbs/044.jpg" },
+  { cat: "项链", name: "项链 45", weight: "4.8g / 5.6g / 6.2g", wb: "多规格", source: "首饰.docx·项链", src: "images/docx2/045.jpg", thumb: "images/docx2/thumbs/045.jpg" },
+  { cat: "项链", name: "项链 46", weight: "13g", wb: "11–15g", source: "首饰.docx·项链", src: "images/docx2/046.jpg", thumb: "images/docx2/thumbs/046.jpg" },
+  { cat: "项链", name: "项链 47", weight: "6.5g", wb: "5–7g", source: "首饰.docx·项链", src: "images/docx2/047.jpg", thumb: "images/docx2/thumbs/047.jpg" },
+  { cat: "项链", name: "项链 48", weight: "7.3g", wb: "7–9g", source: "首饰.docx·项链", src: "images/docx2/048.jpg", thumb: "images/docx2/thumbs/048.jpg" },
+  { cat: "项链", name: "项链 49", weight: "7g", wb: "7–9g", source: "首饰.docx·项链", src: "images/docx2/049.jpg", thumb: "images/docx2/thumbs/049.jpg" },
+  { cat: "项链", name: "项链 50", weight: "9.7g", wb: "9–11g", source: "首饰.docx·项链", src: "images/docx2/050.jpg", thumb: "images/docx2/thumbs/050.jpg" },
+  { cat: "项链", name: "项链 51", weight: "6.5g", wb: "5–7g", source: "首饰.docx·项链", src: "images/docx2/051.jpg", thumb: "images/docx2/thumbs/051.jpg" },
+  { cat: "项链", name: "项链 52", weight: "6.3g", wb: "5–7g", source: "首饰.docx·项链", src: "images/docx2/052.jpg", thumb: "images/docx2/thumbs/052.jpg" },
+  { cat: "项链", name: "项链 53", weight: "8.1g", wb: "7–9g", source: "首饰.docx·项链", src: "images/docx2/053.jpg", thumb: "images/docx2/thumbs/053.jpg" },
+  { cat: "项链", name: "项链 54", weight: "6g / 7g", wb: "5–7g", source: "首饰.docx·项链", src: "images/docx2/054.jpg", thumb: "images/docx2/thumbs/054.jpg" },
+  { cat: "项链", name: "项链合集 04", weight: "多款合集 6–13.5g", wb: "合集", source: "首饰.docx·项链", src: "images/docx2/055.jpg", thumb: "images/docx2/thumbs/055.jpg" },
+];
+
+const WB_ORDER = ["5g以下","5–7g","7–9g","9–11g","11–15g","15g以上","多规格","合集","未标注"];
+
+/* ===== 逻辑 ===== */
+const $ = id => document.getElementById(id);
+const state = { cat: "全部", w: "全部", q: "" };
+
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+function afterCat(){
+  const q = state.q.trim().toLowerCase();
+  return ITEMS.filter(n => {
+    if (state.cat !== "全部" && n.cat !== state.cat) return false;
+    if (!q) return true;
+    const hay = [n.name, n.cat, n.source, n.weight || "", n.wb].join(" ").toLowerCase();
+    return q.split(/\s+/).every(w => hay.includes(w));
+  });
+}
+
+function renderCats(){
+  const nav = $("cats"); nav.innerHTML = "";
+  const m = new Map([["全部", ITEMS.length]]);
+  for (const n of ITEMS) m.set(n.cat, (m.get(n.cat)||0)+1);
+  for (const [name, n] of m){
+    const b = document.createElement("button");
+    b.className = "cat"; b.type = "button";
+    b.setAttribute("aria-pressed", state.cat === name);
+    b.innerHTML = `${esc(name)}<span class="n">${n}</span>`;
+    b.onclick = () => { state.cat = name; state.w = "全部"; renderCats(); renderWcats(); renderGrid(); };
+    nav.appendChild(b);
+  }
+}
+
+function renderWcats(){
+  const nav = $("wcats"), row = $("wrow");
+  nav.innerHTML = "";
+  // 克重只作为某个大类下的亚分类：「全部」时不显示
+  if (state.cat === "全部"){ row.hidden = true; return; }
+  const pool = ITEMS.filter(n => n.cat === state.cat);
+  const m = new Map();
+  for (const n of pool) m.set(n.wb, (m.get(n.wb)||0)+1);
+  if (state.w !== "全部" && !m.has(state.w)) state.w = "全部";
+  row.hidden = false;
+  const order = ["全部", ...WB_ORDER.filter(k => m.has(k))];
+  for (const name of order){
+    const n = name === "全部" ? pool.length : m.get(name);
+    const b = document.createElement("button");
+    b.className = "cat"; b.type = "button";
+    b.setAttribute("aria-pressed", state.w === name);
+    b.innerHTML = `${name === "全部" ? "全部" : esc(name)}<span class="n">${n}</span>`;
+    b.onclick = () => { state.w = name; renderWcats(); renderGrid(); };
+    nav.appendChild(b);
+  }
+}
+
+let current = [];
+function filtered(){
+  return afterCat().filter(n => state.w === "全部" || n.wb === state.w);
+}
+
+function renderGrid(){
+  current = filtered();
+  const grid = $("grid"); grid.innerHTML = "";
+  $("empty").hidden = current.length > 0;
+  $("meta").textContent = `显示 ${current.length} / ${ITEMS.length} 件`
+    + (state.cat==="全部" ? "" : ` · 「${state.cat}」`)
+    + (state.w==="全部" ? "" : ` · 克重「${state.w}」`);
+  current.forEach((n, idx) => {
+    const card = document.createElement("button");
+    card.className = "card"; card.type = "button";
+    card.innerHTML = `
+      <div class="cover">
+        <img src="${esc(n.thumb)}" alt="${esc(n.name)}" loading="lazy">
+        <span class="num">${esc(n.cat)}</span>
+      </div>
+      <div class="card-body">
+        <div class="card-title">${esc(n.name)}</div>
+        <div class="card-tags">
+          <span class="tag">${esc(n.weight || "克重未标注")}</span>
+          <span>${esc(n.source)}</span>
+        </div>
+      </div>`;
+    card.onclick = () => openLb(idx);
+    grid.appendChild(card);
+  });
+}
+
+/* 灯箱：左右键在当前筛选结果里翻 */
+let lbI = 0;
+function openLb(i){
+  lbI = i;
+  $("lb").hidden = false;
+  document.body.style.overflow = "hidden";
+  showImg(lbI);
+}
+function showImg(i){
+  if (!current.length) return;
+  lbI = (i + current.length) % current.length;
+  const item = current[lbI], img = $("lbImg"), load = $("lbLoad");
+  $("lbTitle").textContent = item.name + (item.weight ? ` · ${item.weight}` : "");
+  $("lbIdx").textContent = `${lbI+1} / ${current.length}`;
+  load.classList.remove("err"); $("lbMsg").textContent = "加载中…"; load.hidden = false;
+  img.onload = () => { $("lbLoad").hidden = true; };
+  img.onerror = () => { $("lbLoad").hidden = false; $("lbLoad").classList.add("err"); $("lbMsg").innerHTML = '加载失败 <button type="button" id="lbRetry">重试</button>'; $("lbRetry").onclick = () => showImg(lbI); };
+  img.src = item.src;
+  if (img.complete && img.naturalWidth) $("lbLoad").hidden = true;
+  const pre = k => { const j = (lbI + k + current.length) % current.length; new Image().src = current[j].src; };
+  pre(1); pre(-1);
+  $("lbPrev").hidden = $("lbNext").hidden = current.length < 2;
+}
+function closeLb(){
+  $("lb").hidden = true;
+  document.body.style.overflow = "";
+  $("lbImg").src = "";
+}
+$("lbClose").onclick = closeLb;
+$("lbPrev").onclick = () => showImg(lbI-1);
+$("lbNext").onclick = () => showImg(lbI+1);
+$("lbStage").addEventListener("click", e => { if (e.target === $("lbStage")) closeLb(); });
+document.addEventListener("keydown", e => {
+  if ($("lb").hidden) return;
+  if (e.key === "Escape") closeLb();
+  if (e.key === "ArrowLeft") showImg(lbI-1);
+  if (e.key === "ArrowRight") showImg(lbI+1);
+});
+
+/* 搜索 */
+$("q").addEventListener("input", e => {
+  state.q = e.target.value;
+  $("clearQ").hidden = !state.q;
+  renderWcats();
+  renderGrid();
+});
+$("clearQ").onclick = () => { $("q").value = ""; state.q = ""; $("clearQ").hidden = true; renderWcats(); renderGrid(); $("q").focus(); };
+
+$("total").textContent = `共 ${ITEMS.length} 件`;
+renderCats();
+renderWcats();
+renderGrid();
+
+/* PWA：注册 Service Worker（离线缓存，仅 https 或 localhost 生效） */
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
+}
+</script>
